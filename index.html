@@ -214,7 +214,7 @@ guard += 1;
 }
 } catch (err) {}
 var vh = w.innerHeight || 0;
-return { enter: bottom > 0 && top < vh * 0.85, out: bottom <= 0 || top >= vh };
+return { enter: bottom > 0 && top < vh * 0.85, out: bottom <= 0 || top >= vh, top: top, bottom: bottom, vh: vh };
 }
 _setup() {
 var self = this;
@@ -234,12 +234,17 @@ var c = el.querySelector('.cnt');
 if (!el._in && el._seen !== false && p.enter) {
 el._in = true;
 el.classList.add('in');
-if (c) { self._count(c); }
 } else if (el._in && (el._seen === false || p.out)) {
 el._in = false;
 el.classList.remove('in');
-if (c) { self._uncount(c); }
 }
+});
+Array.prototype.slice.call(document.querySelectorAll('.cnt')).forEach(function (c) {
+var q = self._place(c);
+var r = c.getBoundingClientRect();
+var mid = (q.top + q.bottom) / 2;
+if (!c._vis && q.enter && q.top >= 0) { c._vis = true; self._count(c); }
+else if (c._vis && (q.out || mid < 0 || q.vh && mid > q.vh)) { c._vis = false; self._uncount(c); }
 });
 };
 this._rvI = setInterval(check, 160);
